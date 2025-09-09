@@ -43,4 +43,4 @@ You can use this program to automatically send a text message or image to a list
 
 - Note: The <a href='https://chromedriver.chromium.org/downloads' target="_blank">Chromedriver.exe</a> version must be the same as the your Chrome browser version. (Eg both versions 104)
 
-#### If you have problems running the program, you can <a href="https://t.me/Hiding" target="_blank">Contact Me</a>
+
