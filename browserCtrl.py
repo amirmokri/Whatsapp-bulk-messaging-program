@@ -39,7 +39,24 @@ class Web(QThread):
     EndWork = pyqtSignal(str)
 
     def __init__(self, parent=None, counter_start=0, step='A', numList=None, sleepMin=3, sleepMax=6, text='', path='',
-                 Remember=False, browser=1):
+                 Remember=False, browser=1, video_path='', media_delay=3):
+        """
+        Initialize Web automation thread for WhatsApp bulk messaging
+        
+        Args:
+            parent: Parent Qt object
+            counter_start: Starting counter for batch operations
+            step: Operation type - 'A' (Analyze), 'M' (Message), 'I' (Image), 'C' (Combined), 'Add' (Add Account)
+            numList: List of phone numbers to process
+            sleepMin: Minimum delay between messages (seconds)
+            sleepMax: Maximum delay between messages (seconds)
+            text: Text message content
+            path: Path to image file
+            Remember: Whether to remember WhatsApp session
+            browser: Browser choice (1=Chrome, 2=Firefox)
+            video_path: Path to video file for combined media
+            media_delay: Delay between sending different media types (seconds)
+        """
         super(Web, self).__init__(parent)
         self.counter_start = counter_start
         self.Numbers = numList
@@ -47,7 +64,9 @@ class Web(QThread):
         self.sleepMin = sleepMin
         self.sleepMax = sleepMax
         self.text = text
-        self.path = path
+        self.path = path  # Image path
+        self.video_path = video_path  # Video path for combined media
+        self.media_delay = media_delay  # Delay between sending different media
         self.remember = Remember
         self.isRunning = True
         try:
@@ -508,7 +527,466 @@ class Web(QThread):
         self.stop()
         self.isRunning = False
 
+    def SendCombined(self):
+        """
+        Send combined media (text, image, and video) to WhatsApp contacts.
+        Sends each media type one by one with humanized delays to avoid detection.
+        
+        This method:
+        1. Opens WhatsApp Web and verifies login
+        2. For each number in the list:
+           - Opens the chat
+           - Sends text message (if provided)
+           - Waits with humanized delay
+           - Sends image (if provided)
+           - Waits with humanized delay
+           - Sends video (if provided)
+           - Waits before moving to next contact
+        """
+        log.debug("Starting combined media send")
+        
+        # Initialize browser session
+        if self.remember:
+            cacheList = os.listdir('temp/cache/')
+            if len(cacheList) != 0:
+                self.access_by_file(f"./temp/cache/{cacheList[0]}")
+                log.debug('Recovered session from cache')
+            else:
+                self.driverBk()
+                self.__driver.get(self.__URL)
+        else:
+            self.driverBk()
+            self.__driver.get(self.__URL)
+        
+        time.sleep(2)
+        
+        # Wait for WhatsApp login
+        while True:
+            time.sleep(1)
+            if self.is_logged_in():
+                log.debug("Login successful")
+                logtxt = "Login Success"
+                self.LogBox.emit(logtxt)
+                break
+        
+        i = 0  # Counter for processed numbers
+        f = 0  # Counter for successful sends
+        nf = 0  # Counter for failed sends
+        from random import randint
+        
+        log.debug(f"Processing {len(self.Numbers)} numbers")
+        
+        for num in self.Numbers:
+            logtxt = ""
+            try:
+                time.sleep(3)  # Initial delay before opening chat
+                
+                # Create or update the WhatsApp link
+                if i == 0:
+                    execu = f"""
+                            var a = document.createElement('a');
+                            var link = document.createTextNode("hiding");
+                            a.appendChild(link);
+                            a.href = "https://wa.me/{num}";
+                            document.head.appendChild(a);
+                            """
+                    try:
+                        self.__driver.execute_script(execu)
+                    except:
+                        log.exception("Error creating WhatsApp link")
+                        logtxt = "ERROR creating link!"
+                        break
+                else:
+                    element = self.__driver.find_element(By.XPATH, '/html/head/a')
+                    self.__driver.execute_script(
+                        f"arguments[0].setAttribute('href','https://wa.me/{num}');", element)
+                
+                # Click the link to open chat
+                user = self.__driver.find_element(By.XPATH, '/html/head/a')
+                self.__driver.execute_script("arguments[0].click();", user)
+                time.sleep(2)
+                
+                # Check if number is valid
+                sourceWeb = self.__driver.page_source
+                if "Phone number shared via url is invalid" in sourceWeb:
+                    log.debug(f"Invalid number: {num}")
+                    nf += 1
+                    self.lcdNumber_nwa.emit(nf)
+                    logtxt = f"Number::{num} => Invalid number"
+                    self.nwa.emit(f"{num}")
+                else:
+                    log.debug(f"Valid number found: {num}")
+                    
+                    # Add random delay to mimic human behavior
+                    time.sleep(random.uniform(2, 4))
+                    
+                    media_sent_count = 0
+                    
+                    # Send text message if provided
+                    if self.text and self.text.strip():
+                        try:
+                            log.debug(f"Sending text to {num}")
+                            # Find text input box with multiple selector attempts
+                            try:
+                                textBox = WebDriverWait(self.__driver, 10).until(
+                                    EC.element_to_be_clickable((By.XPATH, '//div[@title="Type a message"]'))
+                                )
+                            except:
+                                try:
+                                    textBox = WebDriverWait(self.__driver, 5).until(
+                                        EC.element_to_be_clickable((By.XPATH, '//div[@data-tab="10"]'))
+                                    )
+                                except:
+                                    try:
+                                        textBox = WebDriverWait(self.__driver, 5).until(
+                                            EC.element_to_be_clickable((By.XPATH, '//div[@role="textbox"]'))
+                                        )
+                                    except:
+                                        textBox = WebDriverWait(self.__driver, 5).until(
+                                            EC.element_to_be_clickable((By.XPATH, '//div[@contenteditable="true"]'))
+                                        )
+                            
+                            time.sleep(1)
+                            textBox.click()
+                            time.sleep(0.5)
+                            self.copyToClipboard(self.text)
+                            textBox.send_keys(Keys.CONTROL, 'v')
+                            time.sleep(1)
+                            
+                            try:
+                                textBox.send_keys(Keys.RETURN)
+                            except Exception:
+                                textBox.send_keys(Keys.ENTER)
+                            
+                            media_sent_count += 1
+                            log.debug(f"Text sent successfully to {num}")
+                            logtxt = f"Number::{num} => Text sent"
+                            self.LogBox.emit(logtxt)
+                            
+                            # Humanized delay between media types
+                            time.sleep(self.media_delay + random.uniform(1, 3))
+                            
+                        except Exception as e:
+                            log.exception(f"Error sending text to {num}")
+                            logtxt = f"Number::{num} => Text send failed: {str(e)}"
+                            self.LogBox.emit(logtxt)
+                    
+                    # Send image if provided
+                    if self.path and self.path.strip():
+                        try:
+                            log.debug(f"Sending image to {num}")
+                            time.sleep(random.uniform(2, 3))
+                            
+                            # Multiple strategies to find and click attachment button
+                            attach_clicked = False
+                            
+                            # Strategy 1: Try multiple XPATH selectors
+                            attachment_xpaths = [
+                                '//div[@title="Attach"]',
+                                '//button[@aria-label="Attach"]',
+                                '//div[@aria-label="Attach"]',
+                                '//span[@data-icon="plus"]',
+                                '//span[@data-icon="clip"]',
+                                '//span[@data-testid="clip"]',
+                                '//div[contains(@aria-label, "Attach")]',
+                                '//div[@role="button"]//span[@data-icon="plus"]',
+                                '//*[@data-icon="plus"]',
+                                '//*[@data-icon="clip"]'
+                            ]
+                            
+                            for xpath in attachment_xpaths:
+                                try:
+                                    attach_button = WebDriverWait(self.__driver, 3).until(
+                                        EC.element_to_be_clickable((By.XPATH, xpath))
+                                    )
+                                    attach_button.click()
+                                    attach_clicked = True
+                                    log.debug(f"Attachment button found with xpath: {xpath}")
+                                    break
+                                except:
+                                    continue
+                            
+                            # Strategy 2: Try using CSS selectors
+                            if not attach_clicked:
+                                css_selectors = [
+                                    'span[data-icon="plus"]',
+                                    'span[data-icon="clip"]',
+                                    'button[aria-label*="Attach"]',
+                                    'div[title*="Attach"]'
+                                ]
+                                
+                                for css in css_selectors:
+                                    try:
+                                        attach_button = WebDriverWait(self.__driver, 3).until(
+                                            EC.element_to_be_clickable((By.CSS_SELECTOR, css))
+                                        )
+                                        attach_button.click()
+                                        attach_clicked = True
+                                        log.debug(f"Attachment button found with CSS: {css}")
+                                        break
+                                    except:
+                                        continue
+                            
+                            # Strategy 3: Try JavaScript click
+                            if not attach_clicked:
+                                try:
+                                    # Find any element with clip or plus icon
+                                    attach_button = self.__driver.find_element(By.XPATH, '//*[contains(@data-icon, "plus") or contains(@data-icon, "clip")]')
+                                    self.__driver.execute_script("arguments[0].click();", attach_button)
+                                    attach_clicked = True
+                                    log.debug("Attachment button clicked via JavaScript")
+                                except:
+                                    pass
+                            
+                            # Strategy 4: Try finding by looking for SVG icons
+                            if not attach_clicked:
+                                try:
+                                    # Sometimes the button is nested inside SVG paths
+                                    buttons = self.__driver.find_elements(By.XPATH, '//button[@aria-label]')
+                                    for btn in buttons:
+                                        try:
+                                            label = btn.get_attribute('aria-label').lower()
+                                            if 'attach' in label or 'clip' in label:
+                                                btn.click()
+                                                attach_clicked = True
+                                                log.debug(f"Attachment button found by aria-label: {label}")
+                                                break
+                                        except:
+                                            continue
+                                except:
+                                    pass
+                            
+                            if not attach_clicked:
+                                raise Exception("Could not find attachment button with any method")
+                            
+                            time.sleep(2)
+                            
+                            # Find file input and upload image
+                            try:
+                                attch = WebDriverWait(self.__driver, 10).until(
+                                    EC.presence_of_element_located((By.XPATH, '//input[@accept="image/*,video/mp4,video/3gpp,video/quicktime"]'))
+                                )
+                            except:
+                                try:
+                                    attch = WebDriverWait(self.__driver, 5).until(
+                                        EC.presence_of_element_located((By.XPATH, '//input[@type="file"]'))
+                                    )
+                                except:
+                                    attch = WebDriverWait(self.__driver, 5).until(
+                                        EC.presence_of_element_located((By.XPATH, '//input[@accept="*"]'))
+                                    )
+                            
+                            attch.send_keys(self.path)
+                            time.sleep(2)
+                            
+                            # Find send button and click
+                            try:
+                                send_button = WebDriverWait(self.__driver, 10).until(
+                                    EC.element_to_be_clickable((By.XPATH, '//div[@role="button" and @aria-label="Send"]'))
+                                )
+                            except:
+                                try:
+                                    send_button = WebDriverWait(self.__driver, 5).until(
+                                        EC.element_to_be_clickable((By.XPATH, '//span[@data-icon="send"]'))
+                                    )
+                                except:
+                                    # Try pressing Enter on caption box
+                                    caption_box = WebDriverWait(self.__driver, 5).until(
+                                        EC.element_to_be_clickable((By.XPATH, '//div[@role="textbox"]'))
+                                    )
+                                    caption_box.send_keys(Keys.RETURN)
+                                    send_button = None
+                            
+                            if send_button:
+                                send_button.click()
+                            
+                            media_sent_count += 1
+                            log.debug(f"Image sent successfully to {num}")
+                            logtxt = f"Number::{num} => Image sent"
+                            self.LogBox.emit(logtxt)
+                            
+                            # Humanized delay between media types
+                            time.sleep(self.media_delay + random.uniform(1, 3))
+                            
+                        except Exception as e:
+                            log.exception(f"Error sending image to {num}")
+                            logtxt = f"Number::{num} => Image send failed: {str(e)}"
+                            self.LogBox.emit(logtxt)
+                    
+                    # Send video if provided
+                    if self.video_path and self.video_path.strip():
+                        try:
+                            log.debug(f"Sending video to {num}")
+                            time.sleep(random.uniform(2, 3))
+                            
+                            # Multiple strategies to find and click attachment button (same as image)
+                            attach_clicked = False
+                            
+                            # Try multiple XPATH selectors
+                            attachment_xpaths = [
+                                '//div[@title="Attach"]',
+                                '//button[@aria-label="Attach"]',
+                                '//div[@aria-label="Attach"]',
+                                '//span[@data-icon="plus"]',
+                                '//span[@data-icon="clip"]',
+                                '//span[@data-testid="clip"]',
+                                '//div[contains(@aria-label, "Attach")]',
+                                '//div[@role="button"]//span[@data-icon="plus"]',
+                                '//*[@data-icon="plus"]',
+                                '//*[@data-icon="clip"]'
+                            ]
+                            
+                            for xpath in attachment_xpaths:
+                                try:
+                                    attach_button = WebDriverWait(self.__driver, 3).until(
+                                        EC.element_to_be_clickable((By.XPATH, xpath))
+                                    )
+                                    attach_button.click()
+                                    attach_clicked = True
+                                    log.debug(f"Attachment button found with xpath: {xpath}")
+                                    break
+                                except:
+                                    continue
+                            
+                            # Try using CSS selectors
+                            if not attach_clicked:
+                                css_selectors = [
+                                    'span[data-icon="plus"]',
+                                    'span[data-icon="clip"]',
+                                    'button[aria-label*="Attach"]',
+                                    'div[title*="Attach"]'
+                                ]
+                                
+                                for css in css_selectors:
+                                    try:
+                                        attach_button = WebDriverWait(self.__driver, 3).until(
+                                            EC.element_to_be_clickable((By.CSS_SELECTOR, css))
+                                        )
+                                        attach_button.click()
+                                        attach_clicked = True
+                                        log.debug(f"Attachment button found with CSS: {css}")
+                                        break
+                                    except:
+                                        continue
+                            
+                            # Try JavaScript click
+                            if not attach_clicked:
+                                try:
+                                    attach_button = self.__driver.find_element(By.XPATH, '//*[contains(@data-icon, "plus") or contains(@data-icon, "clip")]')
+                                    self.__driver.execute_script("arguments[0].click();", attach_button)
+                                    attach_clicked = True
+                                    log.debug("Attachment button clicked via JavaScript")
+                                except:
+                                    pass
+                            
+                            # Try finding by aria-label
+                            if not attach_clicked:
+                                try:
+                                    buttons = self.__driver.find_elements(By.XPATH, '//button[@aria-label]')
+                                    for btn in buttons:
+                                        try:
+                                            label = btn.get_attribute('aria-label').lower()
+                                            if 'attach' in label or 'clip' in label:
+                                                btn.click()
+                                                attach_clicked = True
+                                                log.debug(f"Attachment button found by aria-label: {label}")
+                                                break
+                                        except:
+                                            continue
+                                except:
+                                    pass
+                            
+                            if not attach_clicked:
+                                raise Exception("Could not find attachment button with any method")
+                            
+                            time.sleep(2)
+                            
+                            # Find file input and upload video
+                            try:
+                                attch = WebDriverWait(self.__driver, 10).until(
+                                    EC.presence_of_element_located((By.XPATH, '//input[@accept="image/*,video/mp4,video/3gpp,video/quicktime"]'))
+                                )
+                            except:
+                                try:
+                                    attch = WebDriverWait(self.__driver, 5).until(
+                                        EC.presence_of_element_located((By.XPATH, '//input[@type="file"]'))
+                                    )
+                                except:
+                                    attch = WebDriverWait(self.__driver, 5).until(
+                                        EC.presence_of_element_located((By.XPATH, '//input[@accept="*"]'))
+                                    )
+                            
+                            attch.send_keys(self.video_path)
+                            time.sleep(3)  # Video upload may take longer
+                            
+                            # Find send button and click
+                            try:
+                                send_button = WebDriverWait(self.__driver, 15).until(
+                                    EC.element_to_be_clickable((By.XPATH, '//div[@role="button" and @aria-label="Send"]'))
+                                )
+                            except:
+                                try:
+                                    send_button = WebDriverWait(self.__driver, 5).until(
+                                        EC.element_to_be_clickable((By.XPATH, '//span[@data-icon="send"]'))
+                                    )
+                                except:
+                                    # Try pressing Enter on caption box
+                                    caption_box = WebDriverWait(self.__driver, 5).until(
+                                        EC.element_to_be_clickable((By.XPATH, '//div[@role="textbox"]'))
+                                    )
+                                    caption_box.send_keys(Keys.RETURN)
+                                    send_button = None
+                            
+                            if send_button:
+                                send_button.click()
+                            
+                            media_sent_count += 1
+                            log.debug(f"Video sent successfully to {num}")
+                            logtxt = f"Number::{num} => Video sent"
+                            self.LogBox.emit(logtxt)
+                            
+                        except Exception as e:
+                            log.exception(f"Error sending video to {num}")
+                            logtxt = f"Number::{num} => Video send failed: {str(e)}"
+                            self.LogBox.emit(logtxt)
+                    
+                    # Mark as successful if at least one media was sent
+                    if media_sent_count > 0:
+                        f += 1
+                        self.lcdNumber_wa.emit(f)
+                        logtxt = f"Number::{num} => Combined media sent ({media_sent_count} items)"
+                        self.wa.emit(f"{num}")
+                    else:
+                        nf += 1
+                        self.lcdNumber_nwa.emit(nf)
+                        logtxt = f"Number::{num} => No media sent"
+                        self.nwa.emit(f"{num}")
+                
+                # Delay before processing next number
+                time.sleep(randint(self.sleepMin, self.sleepMax))
+                
+            except Exception as e:
+                logtxt = f"Error processing number {num}: {str(e)}"
+                log.exception(f"Error in SendCombined for {num}")
+                nf += 1
+                self.lcdNumber_nwa.emit(nf)
+                self.nwa.emit(f"{num}")
+                continue
+            finally:
+                i += 1
+                self.lcdNumber_reviewed.emit(i)
+                self.LogBox.emit(logtxt)
+        
+        log.debug("Combined media send completed")
+        self.EndWork.emit("-- Send Combined Media completed --")
+        self.stop()
+        self.isRunning = False
+
     def addAcc(self):
+        """
+        Add a new WhatsApp account to the saved accounts list.
+        Saves the browser session data for future use.
+        """
         try:
             log.debug("Add Account")
             if self.remember:
@@ -525,6 +1003,16 @@ class Web(QThread):
             log.exception("Add Account ->:")
 
     def run(self):
+        """
+        Main thread execution method that routes to the appropriate operation based on step parameter.
+        
+        Steps:
+        - 'A': Analyze numbers (check if they have WhatsApp)
+        - 'M': Send text messages
+        - 'I': Send images
+        - 'C': Send combined media (text + image + video)
+        - 'Add': Add new account
+        """
         while self.isRunning == True:
             if self.step == 'A':
                 self.ANALYZ()
@@ -532,6 +1020,8 @@ class Web(QThread):
                 self.SendTEXT()
             elif self.step == 'I':
                 self.SendIMG()
+            elif self.step == 'C':
+                self.SendCombined()
             elif self.step == 'Add':
                 self.addAcc()
 

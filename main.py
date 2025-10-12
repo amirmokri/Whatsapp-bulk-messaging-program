@@ -40,6 +40,9 @@ class Main():
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self.MainWindow)
         self.MainWindow.center()
+        
+        # Set minimum window size for better responsiveness
+        self.MainWindow.setMinimumSize(900, 650)
         font_db2 = QFontDatabase()
         font_id2 = font_db2.addApplicationFont(r"fonts\MesloLGS NF.ttf")
         font_db2.applicationFontFamilies(font_id2)
@@ -79,7 +82,16 @@ class Main():
         self.ui.sleepMin.setMaxLength(4)
         self.ui.sleepMax.setValidator(self.validator)
         self.ui.sleepMax.setMaxLength(4)
-        self.p = ''
+        self.p = ''  # Image path for single image sending
+        self.v = ''  # Video path for combined media sending
+        self.combined_img_path = ''  # Image path for combined media sending
+        
+        # Create and add the Combined Media tab programmatically
+        self.initCombinedTab()
+        
+        # Apply modern UI styling
+        self.applyModernStyling()
+        
         self.ui.btn_import.clicked.connect(self.importer)
         self.ui.btn_acclist.clicked.connect(self.accountsList)
         self.ui.btn_start.clicked.connect(self.StarT)
@@ -91,6 +103,886 @@ class Main():
 
         self.MainWindow.show()
         sys.exit(app.exec_())
+
+    def initCombinedTab(self):
+        """
+        Initialize and add the Combined Media tab to the UI programmatically.
+        This tab allows sending text, image, and video together with humanized delays.
+        """
+        from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QPushButton, QFrame, QLineEdit, QGridLayout, QScrollArea, QSizePolicy
+        from PyQt5.QtCore import Qt
+        
+        # Create the Combined Media tab widget
+        self.ui.tab_combined = QWidget()
+        self.ui.tab_combined.setObjectName("tab_combined")
+        
+        # Main layout for combined tab with better spacing
+        mainLayout = QVBoxLayout(self.ui.tab_combined)
+        mainLayout.setSpacing(20)
+        mainLayout.setContentsMargins(20, 20, 20, 20)
+        
+        # Note label at the top - Important info box
+        noteFrame = QFrame()
+        noteFrame.setStyleSheet("""
+            QFrame {
+                background-color: #FFF3CD;
+                border: 2px solid #FFC107;
+                border-radius: 10px;
+                padding: 15px;
+            }
+        """)
+        noteLayout = QVBoxLayout(noteFrame)
+        self.ui.combined_note = QLabel()
+        self.ui.combined_note.setWordWrap(True)
+        self.ui.combined_note.setStyleSheet("""
+            color: #856404;
+            font-size: 10pt;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+        """)
+        noteLayout.addWidget(self.ui.combined_note)
+        mainLayout.addWidget(noteFrame)
+        
+        # Text message section with card design
+        textCard = QFrame()
+        textCard.setStyleSheet("""
+            QFrame {
+                background-color: white;
+                border: 2px solid #E0E0E0;
+                border-radius: 12px;
+                padding: 15px;
+            }
+        """)
+        textCardLayout = QVBoxLayout(textCard)
+        textCardLayout.setSpacing(10)
+        
+        self.ui.label_combined_text = QLabel()
+        self.ui.label_combined_text.setStyleSheet("""
+            color: #2A2F32;
+            font-size: 11pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        textCardLayout.addWidget(self.ui.label_combined_text)
+        
+        self.ui.combinedTextMSG = QTextEdit()
+        self.ui.combinedTextMSG.setMinimumHeight(100)
+        self.ui.combinedTextMSG.setMaximumHeight(150)
+        self.ui.combinedTextMSG.setPlaceholderText("Enter your message here...")
+        self.ui.combinedTextMSG.setStyleSheet("""
+            QTextEdit {
+                background-color: #F8F9FA;
+                border: 2px solid #DADADA;
+                border-radius: 8px;
+                padding: 10px;
+                font-size: 10pt;
+                color: #2A2F32;
+            }
+            QTextEdit:focus {
+                border: 2px solid #128C7E;
+                background-color: white;
+            }
+        """)
+        textCardLayout.addWidget(self.ui.combinedTextMSG)
+        mainLayout.addWidget(textCard)
+        
+        # Image section with card design
+        imageCard = QFrame()
+        imageCard.setStyleSheet("""
+            QFrame {
+                background-color: white;
+                border: 2px solid #E0E0E0;
+                border-radius: 12px;
+                padding: 15px;
+            }
+        """)
+        imageCardLayout = QVBoxLayout(imageCard)
+        imageCardLayout.setSpacing(10)
+        
+        self.ui.label_combined_image = QLabel()
+        self.ui.label_combined_image.setStyleSheet("""
+            color: #2A2F32;
+            font-size: 11pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        imageCardLayout.addWidget(self.ui.label_combined_image)
+        
+        imageContentLayout = QHBoxLayout()
+        imageContentLayout.setSpacing(15)
+        
+        self.ui.btn_combined_img = QPushButton("📷 Choose Image")
+        self.ui.btn_combined_img.setMinimumHeight(45)
+        self.ui.btn_combined_img.setMaximumWidth(180)
+        self.ui.btn_combined_img.clicked.connect(self.selectCombinedIMG)
+        self.ui.btn_combined_img.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #128C7E, stop:1 #075E54);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 20px;
+                font-size: 11pt;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #25D366, stop:1 #20BA5A);
+            }
+        """)
+        imageContentLayout.addWidget(self.ui.btn_combined_img)
+        
+        imageInfoLayout = QVBoxLayout()
+        self.ui.combinedImgName = QLabel("No image selected")
+        self.ui.combinedImgName.setStyleSheet("""
+            color: #6C757D;
+            font-size: 10pt;
+            background: transparent;
+            border: none;
+        """)
+        imageInfoLayout.addWidget(self.ui.combinedImgName)
+        imageContentLayout.addLayout(imageInfoLayout)
+        
+        self.ui.combinedImgShow = QLabel()
+        self.ui.combinedImgShow.setFixedSize(100, 100)
+        self.ui.combinedImgShow.setScaledContents(True)
+        self.ui.combinedImgShow.setStyleSheet("""
+            QLabel {
+                background-color: #F8F9FA;
+                border: 2px dashed #DADADA;
+                border-radius: 8px;
+            }
+        """)
+        imageContentLayout.addWidget(self.ui.combinedImgShow)
+        
+        imageContentLayout.addStretch()
+        imageCardLayout.addLayout(imageContentLayout)
+        mainLayout.addWidget(imageCard)
+        
+        # Video section with card design
+        videoCard = QFrame()
+        videoCard.setStyleSheet("""
+            QFrame {
+                background-color: white;
+                border: 2px solid #E0E0E0;
+                border-radius: 12px;
+                padding: 15px;
+            }
+        """)
+        videoCardLayout = QVBoxLayout(videoCard)
+        videoCardLayout.setSpacing(10)
+        
+        self.ui.label_combined_video = QLabel()
+        self.ui.label_combined_video.setStyleSheet("""
+            color: #2A2F32;
+            font-size: 11pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        videoCardLayout.addWidget(self.ui.label_combined_video)
+        
+        videoContentLayout = QHBoxLayout()
+        videoContentLayout.setSpacing(15)
+        
+        self.ui.btn_video = QPushButton("🎥 Choose Video")
+        self.ui.btn_video.setMinimumHeight(45)
+        self.ui.btn_video.setMaximumWidth(180)
+        self.ui.btn_video.clicked.connect(self.selectVideo)
+        self.ui.btn_video.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #128C7E, stop:1 #075E54);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 20px;
+                font-size: 11pt;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #25D366, stop:1 #20BA5A);
+            }
+        """)
+        videoContentLayout.addWidget(self.ui.btn_video)
+        
+        videoInfoLayout = QVBoxLayout()
+        self.ui.videoName = QLabel("No video selected")
+        self.ui.videoName.setStyleSheet("""
+            color: #6C757D;
+            font-size: 10pt;
+            background: transparent;
+            border: none;
+        """)
+        videoInfoLayout.addWidget(self.ui.videoName)
+        videoContentLayout.addLayout(videoInfoLayout)
+        
+        videoContentLayout.addStretch()
+        videoCardLayout.addLayout(videoContentLayout)
+        mainLayout.addWidget(videoCard)
+        
+        # Delay settings frame with better design
+        delayFrame = QFrame()
+        delayFrame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                          stop:0 #E3F2FD, stop:1 #BBDEFB);
+                border: 2px solid #2196F3;
+                border-radius: 12px;
+                padding: 15px;
+            }
+        """)
+        delayLayout = QVBoxLayout(delayFrame)
+        delayLayout.setSpacing(15)
+        
+        self.ui.label_humanize_delay = QLabel()
+        self.ui.label_humanize_delay.setStyleSheet("""
+            color: #1565C0;
+            font-size: 11pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        delayLayout.addWidget(self.ui.label_humanize_delay)
+        
+        delayInputLayout = QHBoxLayout()
+        delayInputLayout.setSpacing(10)
+        
+        self.ui.mediaDelay = QLineEdit()
+        self.ui.mediaDelay.setValidator(self.validator)
+        self.ui.mediaDelay.setMaxLength(3)
+        self.ui.mediaDelay.setPlaceholderText("3")
+        self.ui.mediaDelay.setFixedSize(70, 40)
+        self.ui.mediaDelay.setAlignment(Qt.AlignCenter)
+        self.ui.mediaDelay.setStyleSheet("""
+            QLineEdit {
+                background-color: white;
+                border: 2px solid #2196F3;
+                border-radius: 8px;
+                font-size: 14pt;
+                font-weight: bold;
+                color: #1565C0;
+            }
+            QLineEdit:focus {
+                border: 2px solid #0D47A1;
+            }
+        """)
+        delayInputLayout.addWidget(self.ui.mediaDelay)
+        
+        delayLabelText = QLabel("seconds between each media")
+        delayLabelText.setStyleSheet("""
+            color: #1565C0;
+            font-size: 10pt;
+            background: transparent;
+            border: none;
+        """)
+        delayInputLayout.addWidget(delayLabelText)
+        delayInputLayout.addStretch()
+        
+        delayLayout.addLayout(delayInputLayout)
+        mainLayout.addWidget(delayFrame)
+        
+        # Sleep interval settings (between contacts) with better design
+        sleepFrame = QFrame()
+        sleepFrame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                          stop:0 #F3E5F5, stop:1 #E1BEE7);
+                border: 2px solid #9C27B0;
+                border-radius: 12px;
+                padding: 15px;
+            }
+        """)
+        sleepLayout = QVBoxLayout(sleepFrame)
+        sleepLayout.setSpacing(15)
+        
+        sleepLabel = QLabel("Delay Between Contacts:")
+        sleepLabel.setStyleSheet("""
+            color: #6A1B9A;
+            font-size: 11pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        sleepLayout.addWidget(sleepLabel)
+        
+        sleepInputLayout = QHBoxLayout()
+        sleepInputLayout.setSpacing(10)
+        
+        self.ui.sleepMin_C = QLineEdit()
+        self.ui.sleepMin_C.setValidator(self.validator)
+        self.ui.sleepMin_C.setMaxLength(4)
+        self.ui.sleepMin_C.setPlaceholderText("3")
+        self.ui.sleepMin_C.setFixedSize(70, 40)
+        self.ui.sleepMin_C.setAlignment(Qt.AlignCenter)
+        self.ui.sleepMin_C.setStyleSheet("""
+            QLineEdit {
+                background-color: white;
+                border: 2px solid #9C27B0;
+                border-radius: 8px;
+                font-size: 14pt;
+                font-weight: bold;
+                color: #6A1B9A;
+            }
+            QLineEdit:focus {
+                border: 2px solid #4A148C;
+            }
+        """)
+        sleepInputLayout.addWidget(self.ui.sleepMin_C)
+        
+        toLabel = QLabel("to")
+        toLabel.setStyleSheet("""
+            color: #6A1B9A;
+            font-size: 10pt;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+        """)
+        sleepInputLayout.addWidget(toLabel)
+        
+        self.ui.sleepMax_C = QLineEdit()
+        self.ui.sleepMax_C.setValidator(self.validator)
+        self.ui.sleepMax_C.setMaxLength(4)
+        self.ui.sleepMax_C.setPlaceholderText("6")
+        self.ui.sleepMax_C.setFixedSize(70, 40)
+        self.ui.sleepMax_C.setAlignment(Qt.AlignCenter)
+        self.ui.sleepMax_C.setStyleSheet("""
+            QLineEdit {
+                background-color: white;
+                border: 2px solid #9C27B0;
+                border-radius: 8px;
+                font-size: 14pt;
+                font-weight: bold;
+                color: #6A1B9A;
+            }
+            QLineEdit:focus {
+                border: 2px solid #4A148C;
+            }
+        """)
+        sleepInputLayout.addWidget(self.ui.sleepMax_C)
+        
+        secondsLabel = QLabel("seconds")
+        secondsLabel.setStyleSheet("""
+            color: #6A1B9A;
+            font-size: 10pt;
+            background: transparent;
+            border: none;
+        """)
+        sleepInputLayout.addWidget(secondsLabel)
+        sleepInputLayout.addStretch()
+        
+        sleepLayout.addLayout(sleepInputLayout)
+        mainLayout.addWidget(sleepFrame)
+        
+        mainLayout.addStretch()
+        
+        # Add the combined tab to the tab widget
+        self.ui.start_tab.addTab(self.ui.tab_combined, "Combined Media")
+        
+        log.debug("Combined Media tab initialized")
+
+    def applyModernStyling(self):
+        """
+        Apply world-class, professional styling to the entire application.
+        Uses a cohesive color scheme inspired by modern design principles.
+        """
+        # Premium color palette inspired by modern apps
+        # Primary: WhatsApp Green (#25D366)
+        # Secondary: Dark charcoal (#2A2F32)
+        # Accent: Bright blue (#0088CC)
+        # Background: Clean white/light gray
+        # Success: Green, Warning: Orange, Error: Red
+        
+        # Ultra-modern button style with depth and shadow
+        modern_button_style = """
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #128C7E, stop:0.5 #075E54, stop:1 #128C7E);
+                color: white;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 25px;
+                font-size: 11pt;
+                font-weight: 600;
+                min-height: 40px;
+                margin: 4px;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #25D366, stop:0.5 #20BA5A, stop:1 #25D366);
+                box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+            }
+            QPushButton:pressed {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                          stop:0 #075E54, stop:0.5 #054940, stop:1 #075E54);
+                padding-top: 14px;
+                padding-bottom: 10px;
+            }
+            QPushButton:disabled {
+                background: #CCCCCC;
+                color: #888888;
+            }
+        """
+        
+        # Apply to main action buttons
+        try:
+            self.ui.btn_import.setStyleSheet(modern_button_style)
+            self.ui.btn_gnarate.setStyleSheet(modern_button_style)
+            self.ui.btn_export.setStyleSheet(modern_button_style)
+            self.ui.btn_clear.setStyleSheet(modern_button_style)
+            self.ui.btn_acclist.setStyleSheet(modern_button_style)
+            self.ui.btn_img.setStyleSheet(modern_button_style)
+        except:
+            log.exception("Error applying button styles")
+        
+        # Spectacular START button - the hero element
+        try:
+            self.ui.btn_start.setStyleSheet("""
+                QPushButton {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #25D366, stop:0.5 #20BA5A, stop:1 #1DA851);
+                    color: white;
+                    border: none;
+                    border-radius: 20px;
+                    font-size: 28pt;
+                    font-weight: bold;
+                    padding: 15px;
+                    text-transform: uppercase;
+                    letter-spacing: 2px;
+                }
+                QPushButton:hover {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #34E877, stop:0.5 #2DD06A, stop:1 #25D366);
+                    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.6);
+                    transform: scale(1.02);
+                }
+                QPushButton:pressed {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #1DA851, stop:0.5 #1A9349, stop:1 #178741);
+                    padding-top: 18px;
+                    padding-bottom: 12px;
+                }
+                QPushButton:disabled {
+                    background: #DDDDDD;
+                    color: #999999;
+                }
+            """)
+        except:
+            log.exception("Error applying start button style")
+        
+        # Critical STOP button - danger zone
+        try:
+            self.ui.btn_stop.setStyleSheet("""
+                QPushButton {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #FF9500, stop:0.5 #FF8000, stop:1 #FF6B00);
+                    color: white;
+                    border: none;
+                    border-radius: 15px;
+                    font-size: 12pt;
+                    font-weight: bold;
+                    padding: 10px 25px;
+                    min-height: 40px;
+                }
+                QPushButton:hover {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #FF3B30, stop:0.5 #FF2D20, stop:1 #FF1F10);
+                    box-shadow: 0 6px 20px rgba(255, 59, 48, 0.5);
+                }
+                QPushButton:pressed {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #CC0000, stop:0.5 #BB0000, stop:1 #AA0000);
+                }
+                QPushButton:disabled {
+                    background: #DDDDDD;
+                    color: #999999;
+                }
+            """)
+        except:
+            log.exception("Error applying stop button style")
+        
+        # Main container with professional background
+        try:
+            self.ui.Main.setStyleSheet("""
+                QWidget#Main {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #ECE5DD, stop:1 #D9D9D9);
+                    border-radius: 15px;
+                    padding: 8px;
+                }
+                QTableView {
+                    background-color: white;
+                    border: 2px solid #DADADA;
+                    border-radius: 8px;
+                    selection-background-color: #25D366;
+                    selection-color: white;
+                    font-size: 10pt;
+                    padding: 5px;
+                }
+                QTableView::item {
+                    padding: 8px;
+                    margin: 2px;
+                }
+                QTableView::item:selected {
+                    background-color: #25D366;
+                    color: white;
+                }
+                QHeaderView::section {
+                    background-color: #075E54;
+                    color: white;
+                    padding: 12px 8px;
+                    border: none;
+                    font-weight: bold;
+                    font-size: 10pt;
+                }
+            """)
+        except:
+            pass
+        
+        # Number list frame - clean and modern
+        try:
+            self.ui.frame_msg.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
+                    border: 2px solid #DADADA;
+                    border-radius: 12px;
+                    padding: 5px;
+                    margin: 3px;
+                }
+                QLabel {
+                    color: #2A2F32;
+                    font-weight: 600;
+                }
+            """)
+            
+            self.ui.frame_numLebel.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #128C7E, stop:1 #075E54);
+                    border-radius: 10px;
+                    border: none;
+                    padding: 8px;
+                    margin: 5px;
+                }
+                QLabel {
+                    color: white;
+                    font-size: 14pt;
+                    font-weight: bold;
+                    padding: 5px;
+                }
+            """)
+        except:
+            pass
+        
+        # Control panel with tabs
+        try:
+            self.ui.frame_btn.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
+                    border: 2px solid #DADADA;
+                    border-radius: 12px;
+                    padding: 8px;
+                    margin: 3px;
+                }
+            """)
+            
+            # Tab widget styling - Gorgeous tabs
+            self.ui.start_tab.setStyleSheet("""
+                QTabWidget::pane {
+                    border: 2px solid #DADADA;
+                    border-radius: 10px;
+                    background: white;
+                    padding: 15px;
+                    margin-top: 5px;
+                }
+                QTabBar::tab {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
+                    border: 2px solid #DADADA;
+                    border-bottom: none;
+                    border-top-left-radius: 10px;
+                    border-top-right-radius: 10px;
+                    padding: 12px 25px;
+                    margin-right: 4px;
+                    margin-top: 3px;
+                    color: #495057;
+                    font-weight: 700;
+                    font-size: 10pt;
+                    min-width: 90px;
+                }
+                QTabBar::tab:selected {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #128C7E, stop:1 #075E54);
+                    color: white;
+                    border-color: #128C7E;
+                    padding: 14px 25px;
+                    margin-top: 0px;
+                }
+                QTabBar::tab:hover:!selected {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #25D366, stop:1 #20BA5A);
+                    color: white;
+                }
+                QWidget {
+                    background-color: white;
+                }
+            """)
+        except:
+            pass
+        
+        # Bottom control panel
+        try:
+            self.ui.frame_botton_controller.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
+                    border: 2px solid #DADADA;
+                    border-radius: 12px;
+                    padding: 10px;
+                    margin: 3px;
+                }
+                QPlainTextEdit {
+                    background-color: #2A2F32;
+                    color: #25D366;
+                    border: 2px solid #128C7E;
+                    border-radius: 8px;
+                    padding: 10px;
+                    margin: 3px;
+                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-size: 9pt;
+                    selection-background-color: #075E54;
+                    line-height: 1.4;
+                }
+            """)
+        except:
+            pass
+        
+        # LCD displays with premium look
+        try:
+            self.ui.frame_LCD.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #2C3E50, stop:1 #34495E);
+                    border: 3px solid #128C7E;
+                    border-radius: 12px;
+                    padding: 10px;
+                    margin: 5px;
+                }
+                QLCDNumber {
+                    background: transparent;
+                    color: #25D366;
+                    border: none;
+                    margin: 3px;
+                }
+            """)
+            
+            self.ui.frame_LCD_label.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                              stop:0 #2C3E50, stop:1 #34495E);
+                    border: 3px solid #128C7E;
+                    border-radius: 12px;
+                    padding: 10px;
+                    margin: 5px;
+                }
+                QLabel {
+                    color: white;
+                    font-weight: bold;
+                    font-size: 10pt;
+                    background: transparent;
+                    padding: 5px;
+                }
+            """)
+        except:
+            pass
+        
+        # Text inputs and text areas - Enhanced
+        try:
+            text_input_style = """
+                QTextEdit, QLineEdit {
+                    background-color: white;
+                    color: #2A2F32;
+                    border: 2px solid #DADADA;
+                    border-radius: 10px;
+                    padding: 12px;
+                    font-size: 10pt;
+                    selection-background-color: #25D366;
+                    selection-color: white;
+                }
+                QTextEdit:focus, QLineEdit:focus {
+                    border: 2px solid #128C7E;
+                    background-color: #F8FFFC;
+                }
+                QTextEdit:hover, QLineEdit:hover {
+                    border: 2px solid #A0A0A0;
+                }
+            """
+            # Apply to various text inputs
+            self.ui.textMSG.setStyleSheet(text_input_style)
+            self.ui.caption.setStyleSheet(text_input_style)
+            if hasattr(self.ui, 'combinedTextMSG'):
+                self.ui.combinedTextMSG.setStyleSheet(text_input_style)
+            
+            # Style delay inputs with better visibility
+            delay_input_style = """
+                QLineEdit {
+                    background-color: white;
+                    color: #2A2F32;
+                    border: 2px solid #DADADA;
+                    border-radius: 8px;
+                    padding: 10px;
+                    font-size: 12pt;
+                    font-weight: bold;
+                    selection-background-color: #25D366;
+                }
+                QLineEdit:focus {
+                    border: 3px solid #128C7E;
+                }
+            """
+            self.ui.sleepMin.setStyleSheet(delay_input_style)
+            self.ui.sleepMax.setStyleSheet(delay_input_style)
+            self.ui.sleepMin_I.setStyleSheet(delay_input_style)
+            self.ui.sleepMax_I.setStyleSheet(delay_input_style)
+            
+            # Style the sleep/delay frames with better spacing
+            self.ui.frame_sleep.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #F3E5F5, stop:1 #E1BEE7);
+                    border: 2px solid #9C27B0;
+                    border-radius: 12px;
+                    padding: 15px;
+                    margin: 8px;
+                }
+                QLabel {
+                    color: #6A1B9A;
+                    font-weight: bold;
+                    font-size: 10pt;
+                    background: transparent;
+                    border: none;
+                }
+                QLineEdit {
+                    background-color: white;
+                    border: 2px solid #9C27B0;
+                    border-radius: 8px;
+                    padding: 10px;
+                    color: #6A1B9A;
+                    font-weight: bold;
+                    font-size: 12pt;
+                }
+            """)
+            
+            self.ui.frame.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #F3E5F5, stop:1 #E1BEE7);
+                    border: 2px solid #9C27B0;
+                    border-radius: 12px;
+                    padding: 15px;
+                    margin: 8px;
+                }
+                QLabel {
+                    color: #6A1B9A;
+                    font-weight: bold;
+                    font-size: 10pt;
+                    background: transparent;
+                    border: none;
+                }
+                QLineEdit {
+                    background-color: white;
+                    border: 2px solid #9C27B0;
+                    border-radius: 8px;
+                    padding: 10px;
+                    color: #6A1B9A;
+                    font-weight: bold;
+                    font-size: 12pt;
+                }
+            """)
+            
+        except:
+            pass
+        
+        # Top bar (title bar) styling
+        try:
+            self.ui.frame_TabBar.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                              stop:0 #128C7E, stop:1 #075E54);
+                    border-radius: 15px;
+                }
+                QLabel {
+                    color: white;
+                    font-weight: bold;
+                }
+                QLineEdit, QComboBox {
+                    background-color: rgba(255, 255, 255, 0.9);
+                    color: #2A2F32;
+                    border: 2px solid rgba(255, 255, 255, 0.5);
+                    border-radius: 6px;
+                    padding: 4px 8px;
+                    font-weight: 600;
+                }
+                QLineEdit:focus, QComboBox:focus {
+                    border: 2px solid white;
+                    background-color: white;
+                }
+                QComboBox::drop-down {
+                    border: none;
+                }
+                QComboBox::down-arrow {
+                    image: url(down_arrow.png);
+                    width: 12px;
+                    height: 12px;
+                }
+            """)
+            
+            # Window control buttons (min, max, close)
+            self.ui.btn_close.setStyleSheet("""
+                QPushButton {
+                    background-color: #FF3B30;
+                    color: white;
+                    border-radius: 5px;
+                    font-weight: bold;
+                }
+                QPushButton:hover {
+                    background-color: #FF1F10;
+                }
+            """)
+            
+            self.ui.btn_min.setStyleSheet("""
+                QPushButton {
+                    background-color: #FFD60A;
+                    color: #2A2F32;
+                    border-radius: 5px;
+                    font-weight: bold;
+                }
+                QPushButton:hover {
+                    background-color: #FFC700;
+                }
+            """)
+            
+            self.ui.btn_maxmin.setStyleSheet("""
+                QPushButton {
+                    background-color: #32D74B;
+                    color: white;
+                    border-radius: 5px;
+                    font-weight: bold;
+                }
+                QPushButton:hover {
+                    background-color: #28C940;
+                }
+            """)
+        except:
+            pass
+        
+        log.debug("World-class modern styling applied successfully")
 
     def languageConf(self):
         self.ui.langs.clear()
@@ -146,6 +1038,21 @@ class Main():
             self.ui.label_10.setText(self.ln["label_10"][self.cln])
             self.ui.sleepMax_I.setToolTip(self.ln["sleepMax"][self.cln])
             self.ui.sleepMin_I.setToolTip(self.ln["sleepMin"][self.cln])
+        except:
+            log.exception("")
+        try:
+            self.ui.start_tab.setTabText(self.ui.start_tab.indexOf(self.ui.tab_combined), self.ln["start_tab_c"][self.cln])
+            self.ui.tab_combined.setToolTip(self.ln["tab_combined"][self.cln])
+            self.ui.btn_video.setText(self.ln["btn_video"][self.cln])
+            self.ui.btn_video.setToolTip(self.ln["btn_video_ttp"][self.cln])
+            self.ui.label_combined_text.setText(self.ln["label_combined_text"][self.cln])
+            self.ui.label_combined_image.setText(self.ln["label_combined_image"][self.cln])
+            self.ui.label_combined_video.setText(self.ln["label_combined_video"][self.cln])
+            self.ui.combined_note.setText(self.ln["combined_note"][self.cln])
+            self.ui.label_humanize_delay.setText(self.ln["label_humanize_delay"][self.cln])
+        except:
+            log.exception("Error setting combined media translations")
+        try:
             self.ui.label_caption.setText(self.ln["label_caption"][self.cln])
             self.ui.caption.setToolTip(self.ln["caption_ttp"][self.cln])
             self.ui.btn_img.setText(self.ln["btn_img"][self.cln])
@@ -461,29 +1368,43 @@ class Main():
             self.ui.LogBox.moveCursor(QTextCursor.End)
 
     def waINS(self, number):
+        """
+        Update database to mark a number as successfully processed.
+        Different status indicators for different operations.
+        """
         log.debug(number)
         if db.open():
             query = QSqlQuery()
-            if self.ui.start_tab.currentIndex() == 0:
+            currentIndex = self.ui.start_tab.currentIndex()
+            if currentIndex == 0:
                 query.exec_(fr"update `{TableNow}` set status = '✓', res = '☑' where num = '{number}'")
-            elif self.ui.start_tab.currentIndex() == 1:
+            elif currentIndex == 1:
                 query.exec_(fr"update `{TableNow}` set status = '✓✓', res = '☑' where num = '{number}'")
-            elif self.ui.start_tab.currentIndex() == 2:
+            elif currentIndex == 2:
                 query.exec_(fr"update `{TableNow}` set status = '✓✓✓', res = '☑' where num = '{number}'")
+            elif currentIndex == 3:
+                query.exec_(fr"update `{TableNow}` set status = '✓✓✓✓', res = '☑' where num = '{number}'")
             self.showNumberList(commandSQL=fr"select * from `{TableNow}`", focus=self.reviewedCount)
         else:
             log.debug("wa Db Not Open")
 
     def nwaINS(self, number):
+        """
+        Update database to mark a number as unsuccessfully processed.
+        Different status indicators for different operations.
+        """
         log.debug(number)
         if db.open():
             query = QSqlQuery()
-            if self.ui.start_tab.currentIndex() == 0:
+            currentIndex = self.ui.start_tab.currentIndex()
+            if currentIndex == 0:
                 query.exec_(fr"update `{TableNow}` set status = '✓', res = '☒' where num = '{number}'")
-            elif self.ui.start_tab.currentIndex() == 1:
+            elif currentIndex == 1:
                 query.exec_(fr"update `{TableNow}` set status = '✓✓', res = '☒' where num = '{number}'")
-            elif self.ui.start_tab.currentIndex() == 2:
+            elif currentIndex == 2:
                 query.exec_(fr"update `{TableNow}` set status = '✓✓✓', res = '☒' where num = '{number}'")
+            elif currentIndex == 3:
+                query.exec_(fr"update `{TableNow}` set status = '✓✓✓✓', res = '☒' where num = '{number}'")
             self.showNumberList(commandSQL=fr"select * from `{TableNow}`", focus=self.reviewedCount)
         else:
             log.debug("nwa Db Not Open")
@@ -509,18 +1430,25 @@ class Main():
                 self.msgError(fr"{errormsg}")
 
     def stop_progress(self):
+        """
+        Stop the currently running thread operation.
+        Handles stopping of all operation types: Analyze, Message, Image, and Combined Media.
+        """
         log.debug("stop")
         self.EndWork()
         self.stopProgress = True
         entText = "-- Stop running --"
         self.ui.LogBox.appendPlainText(entText)
         try:
-            if self.ui.start_tab.currentIndex() == 0:
+            currentIndex = self.ui.start_tab.currentIndex()
+            if currentIndex == 0:
                 self.AnalyzThread.stop()
-            elif self.ui.start_tab.currentIndex() == 1:
+            elif currentIndex == 1:
                 self.MsgThread.stop()
-            elif self.ui.start_tab.currentIndex() == 2:
+            elif currentIndex == 2:
                 self.ImgThread.stop()
+            elif currentIndex == 3:
+                self.CombinedThread.stop()
         except Exception as e:
             if hasattr(e, 'message'):
                 log.debug(e.message)
@@ -598,6 +1526,13 @@ class Main():
             self.msgError(self.ln["msg_err"][self.cln])
 
     def sendImg(self, path, caption=''):
+        """
+        Send images to a list of WhatsApp numbers.
+        
+        Args:
+            path: Path to the image file
+            caption: Optional caption for the image
+        """
         try:
             if db.open():
                 # QApplication.processEvents()
@@ -634,6 +1569,75 @@ class Main():
             else:
                 log.debug(e)
             self.msgError(self.ln["img_err"][self.cln])
+
+    def sendCombined(self, text='', img_path='', video_path=''):
+        """
+        Send combined media (text, image, and video) to a list of WhatsApp numbers.
+        Sends media one by one with humanized delays to avoid being blocked.
+        
+        Args:
+            text: Optional text message
+            img_path: Optional path to image file
+            video_path: Optional path to video file
+        """
+        try:
+            if db.open():
+                query = QSqlQuery()
+                query.exec_(fr"select * from `{TableNow}` where status = '' or res = '☑'")
+                numList = []
+                while query.next():
+                    num = query.value(0)
+                    numList.append(num)
+                
+                # Get sleep intervals
+                sleepMin = self.ui.sleepMin_C.text() if hasattr(self.ui, 'sleepMin_C') else '3'
+                sleepMax = self.ui.sleepMax_C.text() if hasattr(self.ui, 'sleepMax_C') else '6'
+                if sleepMin != '':
+                    sleepMin = int(sleepMin)
+                else:
+                    sleepMin = 3
+                if sleepMax != '':
+                    sleepMax = int(sleepMax)
+                else:
+                    sleepMax = 6
+                
+                # Get media delay
+                media_delay = self.ui.mediaDelay.text() if hasattr(self.ui, 'mediaDelay') else '3'
+                if media_delay != '':
+                    media_delay = int(media_delay)
+                else:
+                    media_delay = 3
+                
+                # Create and start the combined media thread
+                self.CombinedThread = Web(
+                    counter_start=0, 
+                    step='C',  # Combined media step
+                    numList=numList, 
+                    sleepMin=sleepMin, 
+                    sleepMax=sleepMax,
+                    text=text,  # Text message
+                    path=img_path,  # Image path
+                    video_path=video_path,  # Video path
+                    media_delay=media_delay,  # Delay between media types
+                    Remember=self.RememberLogin
+                )
+                self.CombinedThread.start()
+                
+                # Connect signals
+                self.CombinedThread.lcdNumber_reviewed.connect(self.lcdNumber_reviewed)
+                self.CombinedThread.lcdNumber_wa.connect(self.lcdNumber_wa)
+                self.CombinedThread.lcdNumber_nwa.connect(self.lcdNumber_nwa)
+                self.CombinedThread.LogBox.connect(self.programLog)
+                self.CombinedThread.wa.connect(self.waINS)
+                self.CombinedThread.nwa.connect(self.nwaINS)
+                self.CombinedThread.EndWork.connect(self.EndWork)
+                self.stopProgress = False
+        except Exception as e:
+            if hasattr(e, 'message'):
+                log.exception(e.message)
+            else:
+                log.exception(e)
+            self.msgError(self.ln["combined_err"][self.cln])
 
     def btnStatus(self, status='l'):
         '''
@@ -701,6 +1705,24 @@ class Main():
                                 self.btnStatus()
                             else:
                                 self.msgError(self.ln["inputimg_err"][self.cln])
+                        elif currentIndex == 3:
+                            log.debug('combined media tab')
+                            # Get text, image, and video from UI
+                            combined_text = self.ui.combinedTextMSG.toPlainText() if hasattr(self.ui, 'combinedTextMSG') else ''
+                            combined_img = self.combined_img_path if self.combined_img_path else ''
+                            combined_video = self.v if self.v else ''
+                            
+                            # Check if at least one media type is provided
+                            if combined_text or combined_img or combined_video:
+                                self.btnStatus()
+                                self.ui.LogBox.appendPlainText(fr"-- Start Send Combined Media --")
+                                self.sendCombined(text=combined_text, img_path=combined_img, video_path=combined_video)
+                            else:
+                                # Show error if no media is selected
+                                error_msg = "Please select at least one media type (text, image, or video)"
+                                if self.cln == 'fa':
+                                    error_msg = "لطفاً حداقل یک نوع رسانه (متن، تصویر یا ویدیو) را انتخاب کنید"
+                                self.msgError(error_msg)
                         else:
                             self.msgError()
                         if not self.RememberLogin:
@@ -745,6 +1767,8 @@ class Main():
                         FileName = 'SentMSG-'
                     elif status == '✓✓✓':
                         FileName = 'SentIMG-'
+                    elif status == '✓✓✓✓':
+                        FileName = 'SentCombined-'
                     else:
                         continue
                     if res == '☑':
@@ -924,6 +1948,10 @@ class Main():
             pass
 
     def selectIMG(self):
+        """
+        Opens file dialog to select an image file for sending.
+        Displays a thumbnail preview of the selected image.
+        """
         options = QFileDialog.Options()
         UserDesk = os.path.join(os.path.join(os.environ['USERPROFILE']), 'Desktop')
         img_path, _ = QFileDialog.getOpenFileName(caption="", directory=UserDesk,
@@ -937,6 +1965,45 @@ class Main():
                 img1 = img.scaled(120, 120, Qt.KeepAspectRatio)
                 self.ui.imgShow.setPixmap(img1)
                 self.ui.imgName.setText(imgName)
+        except:
+            pass
+
+    def selectVideo(self):
+        """
+        Opens file dialog to select a video file for combined media sending.
+        Displays the video file name.
+        """
+        options = QFileDialog.Options()
+        UserDesk = os.path.join(os.path.join(os.environ['USERPROFILE']), 'Desktop')
+        video_path, _ = QFileDialog.getOpenFileName(caption="", directory=UserDesk,
+                                                    filter="Video Files (*.mp4 | *.avi | *.mov | *.3gp)", options=options)
+        self.v = video_path
+        try:
+            if video_path:
+                log.debug(video_path)
+                videoName = video_path.split('/')[-1]
+                self.ui.videoName.setText(videoName)
+        except:
+            pass
+
+    def selectCombinedIMG(self):
+        """
+        Opens file dialog to select an image file for combined media sending.
+        Displays a thumbnail preview of the selected image.
+        """
+        options = QFileDialog.Options()
+        UserDesk = os.path.join(os.path.join(os.environ['USERPROFILE']), 'Desktop')
+        img_path, _ = QFileDialog.getOpenFileName(caption="", directory=UserDesk,
+                                                  filter="Image Files (*.jpg | *.jpeg | *.png)", options=options)
+        self.combined_img_path = img_path
+        try:
+            if img_path:
+                log.debug(img_path)
+                imgName = img_path.split('/')[-1]
+                img = QPixmap(img_path)
+                img1 = img.scaled(80, 80, Qt.KeepAspectRatio)
+                self.ui.combinedImgShow.setPixmap(img1)
+                self.ui.combinedImgName.setText(imgName)
         except:
             pass
 

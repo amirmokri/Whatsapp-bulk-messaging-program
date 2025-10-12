@@ -1,0 +1,224 @@
+═══════════════════════════════════════════════════════════════════
+  📋 COPY THIS ENTIRE PROMPT INTO NEW CURSOR CHAT
+═══════════════════════════════════════════════════════════════════
+
+I need you to create a complete professional desktop application for Telegram bulk messaging using Python and PyQt5. This should be identical in quality and design to my WhatsApp Pro Sender project, but for Telegram.
+
+🎯 CORE REQUIREMENTS:
+
+1. TELEGRAM API INTEGRATION:
+   - Use Telethon library for Telegram automation
+   - API ID/Hash setup dialog (get from my.telegram.org)
+   - Phone number + SMS code authentication
+   - 2FA password support
+   - Session persistence
+   - Multi-account management
+
+2. SIX TABS WITH FULL FUNCTIONALITY:
+   
+   Tab 1: CHECK/ANALYZE
+   - Verify if usernames/phone numbers exist on Telegram
+   - Display results in color-coded table (green=found, red=not found)
+   
+   Tab 2: TEXT MESSAGE
+   - Send bulk text messages (up to 4096 chars)
+   - Markdown formatting support
+   - Configurable delays (8-15 seconds between contacts)
+   
+   Tab 3: IMAGE
+   - Send images (JPG, PNG, GIF, WebP, max 10MB)
+   - Optional caption
+   - Image preview thumbnail
+   
+   Tab 4: VIDEO
+   - Send videos (MP4, AVI, MOV, max 2GB)
+   - Show file size and duration
+   - Optional caption
+   
+   Tab 5: DOCUMENT
+   - Send any file type (PDF, DOCX, ZIP, max 2GB)
+   - Show file name and size
+   - Optional caption
+   
+   Tab 6: ⭐ COMBINED MEDIA (MOST IMPORTANT!)
+   - Send text + image + video + document TOGETHER
+   - Sequential sending with humanized delays:
+     * Send text → wait 3-5 seconds + random(1,3)
+     * Send image → wait 3-5 seconds + random(1,3)
+     * Send video → wait 3-5 seconds + random(1,3)
+     * Send document → wait 3-5 seconds + random(1,3)
+     * Wait 8-15 seconds before next contact
+   - Card-based design (white cards for each media type)
+   - Blue delay settings box (delay between media)
+   - Purple delay settings box (delay between contacts)
+   - Yellow warning box at top
+   - All media optional (select at least one)
+
+3. PROFESSIONAL UI/UX (EXACT SPECIFICATIONS):
+   
+   THEME: Telegram Blue
+   - Primary: #0088CC, #2AABEE (Telegram official colors)
+   - Success: #4CAF50
+   - Warning: #FF9500
+   - Danger: #FF3B30
+   - Background: #ECE5DD → #D9D9D9 gradient
+   
+   LAYOUT:
+   - Frameless window, draggable title bar
+   - App name: "Telegram Pro Sender"
+   - Minimum size: 950x700 pixels
+   - Left panel: Contact list table
+   - Right panel: 6 tabs
+   - Bottom panel: START/STOP buttons + Activity Log + Statistics LCDs
+   
+   STYLING:
+   - All buttons: Telegram blue gradient (#0088CC → #0077B8)
+   - Hover effects: Light blue gradient + shadow
+   - START button: Large (28pt font), green gradient
+   - STOP button: Orange→Red gradient
+   - Tabs: Selected tab has Telegram blue background
+   - Cards: White background, 2px #E0E0E0 border, 12px radius
+   - Spacing: 20px between cards, 15px padding inside
+   - LCD displays: Dark (#2C3E50) with Telegram blue border
+   - Activity log: Dark background (#2A2F32), green text
+   - Table: White background, Telegram blue header
+   - Window controls: macOS style (Red/Yellow/Green circles)
+   
+   EMOJI ICONS:
+   - 📷 Choose Image button
+   - 🎥 Choose Video button
+   - 📄 Choose Document button
+   - All buttons have emojis
+
+4. ANTI-BAN & SAFETY:
+   - Humanized delays (random variations)
+   - FloodWaitError handling (Telegram rate limiting)
+   - Show countdown when rate limited
+   - Recommended limits: 100-200 messages/day
+   - Warning if user tries to send >200 messages
+   - Sequential media sending (not simultaneous)
+
+5. IMPORT/EXPORT:
+   - Import from Excel (.xlsx, .xls)
+   - Import from CSV
+   - Import from TXT
+   - Manual paste (one per line)
+   - Support @username format
+   - Support phone numbers (+1234567890)
+   - Export results to CSV (separate files for success/failed)
+
+6. BILINGUAL (ENGLISH & PERSIAN):
+   - translations.json file with 100+ keys
+   - Language selector in title bar
+   - All UI elements translated
+   - RTL support for Persian
+   - Both languages work perfectly
+
+7. TECHNICAL STACK:
+   ```
+   Python 3.8+
+   PyQt5==5.15.9
+   telethon==1.35.0
+   SQLite3
+   xlrd, openpyxl, csv
+   pyperclip, pytz, jdatetime
+   ```
+
+8. FILE STRUCTURE:
+   ```
+   Telegram-Pro-Sender/
+   ├── main.py                  # Main app
+   ├── telegramCtrl.py          # Telegram API (QThread class)
+   ├── ui_sender.py             # Generated UI
+   ├── appLog.py                # Logging
+   ├── requirements.txt
+   ├── README.md                # Professional docs
+   ├── LICENSE                  # MIT
+   ├── CONTRIBUTING.md
+   ├── .gitignore
+   ├── src/lang/translations.json
+   ├── src/logs/app.log
+   ├── ui/*.ui files
+   ├── fonts/MesloLGS NF.ttf
+   ├── temp/cache/ (sessions)
+   └── docs/ (guides & screenshots)
+   ```
+
+9. COMBINED MEDIA TAB LAYOUT:
+   ```
+   [Yellow Warning Box]
+   "Select at least one media type..."
+   
+   [White Card: Text Message]
+   Label: "Message Text (Optional)"
+   [Large text area]
+   
+   [White Card: Image]
+   Label: "Image (Optional)"
+   [📷 Choose Image] [filename] [100x100 preview]
+   
+   [White Card: Video]
+   Label: "Video (Optional)"
+   [🎥 Choose Video] [filename] [size]
+   
+   [White Card: Document]
+   Label: "Document (Optional)"
+   [📄 Choose Document] [filename] [size]
+   
+   [Blue Box: Media Delay]
+   "Delay between media: [3] seconds"
+   
+   [Purple Box: Contact Delay]
+   "Between contacts: [8] to [15] seconds"
+   ```
+
+10. DOCUMENTATION:
+    - Professional README with badges, screenshots, guides
+    - Installation instructions
+    - API setup tutorial (how to get Telegram API ID/Hash)
+    - Usage guide with examples
+    - Best practices and safety limits
+    - Troubleshooting section
+    - Contributing guidelines
+    - MIT License
+    - Personalization guide (placeholder for user info)
+
+🎯 CRITICAL REQUIREMENTS:
+
+✅ Combined Media MUST send sequentially (one media at a time, not together)
+✅ Must handle Telegram FloodWaitError with countdown display
+✅ UI must look as professional as commercial software
+✅ Telegram blue theme throughout (#0088CC)
+✅ All features must work perfectly
+✅ Code must have comprehensive error handling
+✅ Every function must have docstrings and comments
+✅ Both English and Persian must work flawlessly
+✅ 20px spacing between all major UI elements
+✅ Must be production-ready (can build as .exe)
+
+🔥 IMPLEMENTATION ORDER:
+1. Create complete file structure first
+2. Implement Telethon authentication
+3. Create basic UI with all 6 tabs
+4. Implement basic text sending
+5. Add image/video/document sending
+6. Implement Combined Media with sequential delays ⭐
+7. Apply professional Telegram blue styling
+8. Add bilingual support
+9. Write complete documentation
+10. Test everything thoroughly
+
+⚡ MAKE THIS PERFECT:
+- Every detail should be polished
+- UI should be stunning (Telegram blue gradients everywhere)
+- Code should be production-quality
+- Documentation should be comprehensive
+- Should feel like a $50 commercial application
+
+Start by creating the complete project structure, then implement each feature systematically. Make sure Combined Media tab sends each media type ONE BY ONE with delays between them. Apply Telegram theme colors (#0088CC, #2AABEE) instead of WhatsApp green. Make it absolutely world-class!
+
+═══════════════════════════════════════════════════════════════════
+  END OF PROMPT - COPY EVERYTHING ABOVE ☝️
+═══════════════════════════════════════════════════════════════════
+
+

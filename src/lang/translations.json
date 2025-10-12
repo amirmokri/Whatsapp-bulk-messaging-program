@@ -93,6 +93,50 @@
       "en": "Image",
       "fa": "تصویر"
     },
+    "start_tab_c": {
+      "en": "Combined Media",
+      "fa": "رسانه ترکیبی"
+    },
+    "tab_combined": {
+      "en": "Send text, image and video together",
+      "fa": "ارسال متن، تصویر و ویدیو با هم"
+    },
+    "btn_video": {
+      "en": "Select Video",
+      "fa": "انتخاب ویدیو"
+    },
+    "btn_video_ttp": {
+      "en": "Select a video to send",
+      "fa": "انتخاب ویدیو برای ارسال"
+    },
+    "inputvideo_err": {
+      "en": "First select your video to send",
+      "fa": "ابتدا ویدیو خود را برای ارسال انتخاب کنید"
+    },
+    "combined_err": {
+      "en": "Error sending combined media!",
+      "fa": "خطا در ارسال رسانه ترکیبی!"
+    },
+    "label_combined_text": {
+      "en": "Message Text (Optional)",
+      "fa": "متن پیام (اختیاری)"
+    },
+    "label_combined_image": {
+      "en": "Image (Optional)",
+      "fa": "تصویر (اختیاری)"
+    },
+    "label_combined_video": {
+      "en": "Video (Optional)",
+      "fa": "ویدیو (اختیاری)"
+    },
+    "combined_note": {
+      "en": "Note: Select at least one media type (text, image, or video). Media will be sent one by one with humanized delays to avoid being blocked.",
+      "fa": "توجه: حداقل یک نوع رسانه (متن، تصویر یا ویدیو) را انتخاب کنید. رسانه ها یکی یکی با تاخیرهای انسانی ارسال می شوند تا از مسدود شدن جلوگیری شود."
+    },
+    "label_humanize_delay": {
+      "en": "Delay between media sends (seconds)",
+      "fa": "تاخیر بین ارسال رسانه ها (ثانیه)"
+    },
     "frame_LCD_label": {
       "en": "Instant app review statistics",
       "fa": "آمار لحظه ای بررسی برنامه"
