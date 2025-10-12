@@ -100,7 +100,7 @@ pytz==2022.1               # Timezone handling
 
 ### **Step 1: Clone the Repository**
 ```bash
-git clone https://github.com/amirmokriWhatsapp-bulk-messaging-program.git
+git clone https://github.com/amirmokri/Whatsapp-bulk-messaging-program.git
 cd Whatsapp-bulk-messaging-program
 ```
 
@@ -376,7 +376,7 @@ This project is licensed under the **MIT License** - see below for details:
 ```
 MIT License
 
-Copyright (c) 2025 [Your Name]
+Copyright (c) 2025 amir mokri
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -408,7 +408,7 @@ This tool is for educational and legitimate business purposes only. Users are re
 
 ### **Developer Information**
 
-**[Your Name]** - *Creator & Lead Developer*
+**amirali mokri** - *Creator & Lead Developer*
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/amirali_mokri)
 [![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:amirali.mokri@gmail.com)
@@ -432,7 +432,6 @@ Need custom features or enterprise solutions? Contact me for:
 
 ---
 
-## 🎓 Tutorials & Documentation
 
 
 ## 🔧 Troubleshooting
@@ -638,11 +637,11 @@ Special thanks to:
 
 ### ⭐ Star this repo if you found it helpful!
 
-**Made with ❤️ by [Your Name]**
+**Made with ❤️ by amir mokri**
 
 =
 ---
 
-© 2025 [amirali mokri]. All Rights Reserved.
+© 2025 amirali mokri. All Rights Reserved.
 
 </div>
