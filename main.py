@@ -488,467 +488,86 @@ class Main():
 
     def applyModernStyling(self):
         """
-        Apply world-class, professional styling to the entire application.
-        Uses a cohesive color scheme inspired by modern design principles.
+        Apply minimal professional styling that enhances without breaking.
+        Only styles specific elements, preserves existing UI functionality.
         """
-        # Premium color palette inspired by modern apps
-        # Primary: WhatsApp Green (#25D366)
-        # Secondary: Dark charcoal (#2A2F32)
-        # Accent: Bright blue (#0088CC)
-        # Background: Clean white/light gray
-        # Success: Green, Warning: Orange, Error: Red
+        log.debug("Applying enhanced styling...")
         
-        # Ultra-modern button style with depth and shadow
+        # Only style main action buttons - keep existing UI working
         modern_button_style = """
             QPushButton {
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                          stop:0 #128C7E, stop:0.5 #075E54, stop:1 #128C7E);
+                                          stop:0 #10A37F, stop:1 #0D8B6E);
                 color: white;
-                border: none;
                 border-radius: 10px;
-                padding: 12px 25px;
-                font-size: 11pt;
-                font-weight: 600;
-                min-height: 40px;
-                margin: 4px;
+                padding: 8px 15px;
+                font-weight: bold;
             }
             QPushButton:hover {
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                          stop:0 #25D366, stop:0.5 #20BA5A, stop:1 #25D366);
-                box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
-            }
-            QPushButton:pressed {
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                          stop:0 #075E54, stop:0.5 #054940, stop:1 #075E54);
-                padding-top: 14px;
-                padding-bottom: 10px;
+                                          stop:0 #25D366, stop:1 #1DAA5A);
+                border: 2px solid #FF9500;
             }
             QPushButton:disabled {
-                background: #CCCCCC;
-                color: #888888;
+                background: #BDBDBD;
+                color: #757575;
             }
         """
         
-        # Apply to main action buttons
+        # Apply enhanced styling to main buttons only
         try:
             self.ui.btn_import.setStyleSheet(modern_button_style)
             self.ui.btn_gnarate.setStyleSheet(modern_button_style)
             self.ui.btn_export.setStyleSheet(modern_button_style)
             self.ui.btn_clear.setStyleSheet(modern_button_style)
             self.ui.btn_acclist.setStyleSheet(modern_button_style)
-            self.ui.btn_img.setStyleSheet(modern_button_style)
-        except:
-            log.exception("Error applying button styles")
-        
-        # Spectacular START button - the hero element
-        try:
-            self.ui.btn_start.setStyleSheet("""
-                QPushButton {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #25D366, stop:0.5 #20BA5A, stop:1 #1DA851);
-                    color: white;
-                    border: none;
-                    border-radius: 20px;
-                    font-size: 28pt;
-                    font-weight: bold;
-                    padding: 15px;
-                    text-transform: uppercase;
-                    letter-spacing: 2px;
-                }
-                QPushButton:hover {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #34E877, stop:0.5 #2DD06A, stop:1 #25D366);
-                    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.6);
-                    transform: scale(1.02);
-                }
-                QPushButton:pressed {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #1DA851, stop:0.5 #1A9349, stop:1 #178741);
-                    padding-top: 18px;
-                    padding-bottom: 12px;
-                }
-                QPushButton:disabled {
-                    background: #DDDDDD;
-                    color: #999999;
-                }
-            """)
-        except:
-            log.exception("Error applying start button style")
-        
-        # Critical STOP button - danger zone
-        try:
-            self.ui.btn_stop.setStyleSheet("""
-                QPushButton {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #FF9500, stop:0.5 #FF8000, stop:1 #FF6B00);
-                    color: white;
-                    border: none;
-                    border-radius: 15px;
-                    font-size: 12pt;
-                    font-weight: bold;
-                    padding: 10px 25px;
-                    min-height: 40px;
-                }
-                QPushButton:hover {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #FF3B30, stop:0.5 #FF2D20, stop:1 #FF1F10);
-                    box-shadow: 0 6px 20px rgba(255, 59, 48, 0.5);
-                }
-                QPushButton:pressed {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #CC0000, stop:0.5 #BB0000, stop:1 #AA0000);
-                }
-                QPushButton:disabled {
-                    background: #DDDDDD;
-                    color: #999999;
-                }
-            """)
-        except:
-            log.exception("Error applying stop button style")
-        
-        # Main container with professional background
-        try:
-            self.ui.Main.setStyleSheet("""
-                QWidget#Main {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #ECE5DD, stop:1 #D9D9D9);
-                    border-radius: 15px;
-                    padding: 8px;
-                }
-                QTableView {
-                    background-color: white;
-                    border: 2px solid #DADADA;
-                    border-radius: 8px;
-                    selection-background-color: #25D366;
-                    selection-color: white;
-                    font-size: 10pt;
-                    padding: 5px;
-                }
-                QTableView::item {
-                    padding: 8px;
-                    margin: 2px;
-                }
-                QTableView::item:selected {
-                    background-color: #25D366;
-                    color: white;
-                }
-                QHeaderView::section {
-                    background-color: #075E54;
-                    color: white;
-                    padding: 12px 8px;
-                    border: none;
-                    font-weight: bold;
-                    font-size: 10pt;
-                }
-            """)
-        except:
-            pass
-        
-        # Number list frame - clean and modern
-        try:
-            self.ui.frame_msg.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
-                    border: 2px solid #DADADA;
-                    border-radius: 12px;
-                    padding: 5px;
-                    margin: 3px;
-                }
-                QLabel {
-                    color: #2A2F32;
-                    font-weight: 600;
-                }
-            """)
             
-            self.ui.frame_numLebel.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #128C7E, stop:1 #075E54);
+            # Also style the image selection button
+            self.ui.btn_img.setStyleSheet("""
+                QPushButton {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #10A37F, stop:1 #0D8B6E);
+                    color: white;
                     border-radius: 10px;
-                    border: none;
-                    padding: 8px;
-                    margin: 5px;
-                }
-                QLabel {
-                    color: white;
-                    font-size: 14pt;
+                    padding: 10px 18px;
                     font-weight: bold;
-                    padding: 5px;
+                }
+                QPushButton:hover {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #25D366, stop:1 #1DAA5A);
+                    border: 2px solid #FF9500;
                 }
             """)
         except:
             pass
         
-        # Control panel with tabs
+        # Enhance tabs with better visual hierarchy  
         try:
-            self.ui.frame_btn.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
-                    border: 2px solid #DADADA;
-                    border-radius: 12px;
-                    padding: 8px;
-                    margin: 3px;
-                }
-            """)
-            
-            # Tab widget styling - Gorgeous tabs
             self.ui.start_tab.setStyleSheet("""
-                QTabWidget::pane {
-                    border: 2px solid #DADADA;
-                    border-radius: 10px;
-                    background: white;
-                    padding: 15px;
-                    margin-top: 5px;
-                }
                 QTabBar::tab {
-                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
-                    border: 2px solid #DADADA;
-                    border-bottom: none;
-                    border-top-left-radius: 10px;
-                    border-top-right-radius: 10px;
-                    padding: 12px 25px;
-                    margin-right: 4px;
-                    margin-top: 3px;
-                    color: #495057;
-                    font-weight: 700;
-                    font-size: 10pt;
-                    min-width: 90px;
+                    padding: 10px 20px;
+                    font-weight: bold;
                 }
                 QTabBar::tab:selected {
                     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                                               stop:0 #128C7E, stop:1 #075E54);
                     color: white;
-                    border-color: #128C7E;
-                    padding: 14px 25px;
-                    margin-top: 0px;
                 }
                 QTabBar::tab:hover:!selected {
-                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 #25D366, stop:1 #20BA5A);
+                    background: #25D366;
                     color: white;
                 }
-                QWidget {
-                    background-color: white;
-                }
             """)
         except:
             pass
         
-        # Bottom control panel
+        # Enhanced window control buttons (macOS style)
         try:
-            self.ui.frame_botton_controller.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                              stop:0 #F8F9FA, stop:1 #E9ECEF);
-                    border: 2px solid #DADADA;
-                    border-radius: 12px;
-                    padding: 10px;
-                    margin: 3px;
-                }
-                QPlainTextEdit {
-                    background-color: #2A2F32;
-                    color: #25D366;
-                    border: 2px solid #128C7E;
-                    border-radius: 8px;
-                    padding: 10px;
-                    margin: 3px;
-                    font-family: 'Consolas', 'Courier New', monospace;
-                    font-size: 9pt;
-                    selection-background-color: #075E54;
-                    line-height: 1.4;
-                }
-            """)
-        except:
-            pass
-        
-        # LCD displays with premium look
-        try:
-            self.ui.frame_LCD.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #2C3E50, stop:1 #34495E);
-                    border: 3px solid #128C7E;
-                    border-radius: 12px;
-                    padding: 10px;
-                    margin: 5px;
-                }
-                QLCDNumber {
-                    background: transparent;
-                    color: #25D366;
-                    border: none;
-                    margin: 3px;
-                }
-            """)
-            
-            self.ui.frame_LCD_label.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                                              stop:0 #2C3E50, stop:1 #34495E);
-                    border: 3px solid #128C7E;
-                    border-radius: 12px;
-                    padding: 10px;
-                    margin: 5px;
-                }
-                QLabel {
-                    color: white;
-                    font-weight: bold;
-                    font-size: 10pt;
-                    background: transparent;
-                    padding: 5px;
-                }
-            """)
-        except:
-            pass
-        
-        # Text inputs and text areas - Enhanced
-        try:
-            text_input_style = """
-                QTextEdit, QLineEdit {
-                    background-color: white;
-                    color: #2A2F32;
-                    border: 2px solid #DADADA;
-                    border-radius: 10px;
-                    padding: 12px;
-                    font-size: 10pt;
-                    selection-background-color: #25D366;
-                    selection-color: white;
-                }
-                QTextEdit:focus, QLineEdit:focus {
-                    border: 2px solid #128C7E;
-                    background-color: #F8FFFC;
-                }
-                QTextEdit:hover, QLineEdit:hover {
-                    border: 2px solid #A0A0A0;
-                }
-            """
-            # Apply to various text inputs
-            self.ui.textMSG.setStyleSheet(text_input_style)
-            self.ui.caption.setStyleSheet(text_input_style)
-            if hasattr(self.ui, 'combinedTextMSG'):
-                self.ui.combinedTextMSG.setStyleSheet(text_input_style)
-            
-            # Style delay inputs with better visibility
-            delay_input_style = """
-                QLineEdit {
-                    background-color: white;
-                    color: #2A2F32;
-                    border: 2px solid #DADADA;
-                    border-radius: 8px;
-                    padding: 10px;
-                    font-size: 12pt;
-                    font-weight: bold;
-                    selection-background-color: #25D366;
-                }
-                QLineEdit:focus {
-                    border: 3px solid #128C7E;
-                }
-            """
-            self.ui.sleepMin.setStyleSheet(delay_input_style)
-            self.ui.sleepMax.setStyleSheet(delay_input_style)
-            self.ui.sleepMin_I.setStyleSheet(delay_input_style)
-            self.ui.sleepMax_I.setStyleSheet(delay_input_style)
-            
-            # Style the sleep/delay frames with better spacing
-            self.ui.frame_sleep.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #F3E5F5, stop:1 #E1BEE7);
-                    border: 2px solid #9C27B0;
-                    border-radius: 12px;
-                    padding: 15px;
-                    margin: 8px;
-                }
-                QLabel {
-                    color: #6A1B9A;
-                    font-weight: bold;
-                    font-size: 10pt;
-                    background: transparent;
-                    border: none;
-                }
-                QLineEdit {
-                    background-color: white;
-                    border: 2px solid #9C27B0;
-                    border-radius: 8px;
-                    padding: 10px;
-                    color: #6A1B9A;
-                    font-weight: bold;
-                    font-size: 12pt;
-                }
-            """)
-            
-            self.ui.frame.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #F3E5F5, stop:1 #E1BEE7);
-                    border: 2px solid #9C27B0;
-                    border-radius: 12px;
-                    padding: 15px;
-                    margin: 8px;
-                }
-                QLabel {
-                    color: #6A1B9A;
-                    font-weight: bold;
-                    font-size: 10pt;
-                    background: transparent;
-                    border: none;
-                }
-                QLineEdit {
-                    background-color: white;
-                    border: 2px solid #9C27B0;
-                    border-radius: 8px;
-                    padding: 10px;
-                    color: #6A1B9A;
-                    font-weight: bold;
-                    font-size: 12pt;
-                }
-            """)
-            
-        except:
-            pass
-        
-        # Top bar (title bar) styling
-        try:
-            self.ui.frame_TabBar.setStyleSheet("""
-                QFrame {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                              stop:0 #128C7E, stop:1 #075E54);
-                    border-radius: 15px;
-                }
-                QLabel {
-                    color: white;
-                    font-weight: bold;
-                }
-                QLineEdit, QComboBox {
-                    background-color: rgba(255, 255, 255, 0.9);
-                    color: #2A2F32;
-                    border: 2px solid rgba(255, 255, 255, 0.5);
-                    border-radius: 6px;
-                    padding: 4px 8px;
-                    font-weight: 600;
-                }
-                QLineEdit:focus, QComboBox:focus {
-                    border: 2px solid white;
-                    background-color: white;
-                }
-                QComboBox::drop-down {
-                    border: none;
-                }
-                QComboBox::down-arrow {
-                    image: url(down_arrow.png);
-                    width: 12px;
-                    height: 12px;
-                }
-            """)
-            
-            # Window control buttons (min, max, close)
             self.ui.btn_close.setStyleSheet("""
                 QPushButton {
                     background-color: #FF3B30;
                     color: white;
-                    border-radius: 5px;
+                    border-radius: 10px;
                     font-weight: bold;
                 }
                 QPushButton:hover {
@@ -960,7 +579,7 @@ class Main():
                 QPushButton {
                     background-color: #FFD60A;
                     color: #2A2F32;
-                    border-radius: 5px;
+                    border-radius: 10px;
                     font-weight: bold;
                 }
                 QPushButton:hover {
@@ -972,7 +591,7 @@ class Main():
                 QPushButton {
                     background-color: #32D74B;
                     color: white;
-                    border-radius: 5px;
+                    border-radius: 10px;
                     font-weight: bold;
                 }
                 QPushButton:hover {
@@ -982,7 +601,38 @@ class Main():
         except:
             pass
         
-        log.debug("World-class modern styling applied successfully")
+        # Enhance LCD displays
+        try:
+            self.ui.frame_LCD_label.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #2C3E50, stop:1 #34495E);
+                    border: 3px solid #10A37F;
+                    border-radius: 10px;
+                }
+                QLabel {
+                    color: white;
+                    font-weight: bold;
+                    background: transparent;
+                }
+            """)
+            
+            self.ui.frame_LCD.setStyleSheet("""
+                QFrame {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                              stop:0 #2C3E50, stop:1 #34495E);
+                    border: 3px solid #10A37F;
+                    border-radius: 10px;
+                }
+                QLCDNumber {
+                    background: transparent;
+                    color: #25D366;
+                }
+            """)
+        except:
+            pass
+        
+        log.debug("Enhanced styling applied successfully")
 
     def languageConf(self):
         self.ui.langs.clear()

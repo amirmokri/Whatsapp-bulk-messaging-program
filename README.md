@@ -434,15 +434,6 @@ Need custom features or enterprise solutions? Contact me for:
 
 ## 🎓 Tutorials & Documentation
 
-### **Video Tutorials**
-<!-- Replace with your actual video links -->
-1. [Installation & Setup Guide](https://youtube.com/watch?v=YOUR_VIDEO_ID)
-
-
-### **Quick Start Video**
-[![YouTube Tutorial](https://img.youtube.com/vi/YOUR_VIDEO_ID/maxresdefault.jpg)](https://youtube.com/watch?v=YOUR_VIDEO_ID)
-
----
 
 ## 🔧 Troubleshooting
 

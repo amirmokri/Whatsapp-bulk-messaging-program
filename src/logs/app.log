@@ -49,3 +49,9 @@
 {"asctime": "2025-10-12 13:00:01,686", "name": "appLog", "levelname": "INFO", "filename": "browserCtrl.py", "lineno": 22, "funcName": "<module>", "message": "browserCTRL start to dl", "taskName": null}
 {"asctime": "2025-10-12 13:00:04,387", "name": "root", "levelname": "INFO", "filename": "utils.py", "lineno": 317, "funcName": "download_chromedriver", "message": "Chromedriver is already installed.", "taskName": null}
 {"asctime": "2025-10-12 13:00:04,399", "name": "appLog", "levelname": "INFO", "filename": "main.py", "lineno": 33, "funcName": "__init__", "message": "===== Program Runing 1.0 =====", "taskName": null}
+{"asctime": "2025-10-12 16:17:07,171", "name": "appLog", "levelname": "INFO", "filename": "browserCtrl.py", "lineno": 22, "funcName": "<module>", "message": "browserCTRL start to dl", "taskName": null}
+{"asctime": "2025-10-12 16:17:16,249", "name": "root", "levelname": "INFO", "filename": "utils.py", "lineno": 317, "funcName": "download_chromedriver", "message": "Chromedriver is already installed.", "taskName": null}
+{"asctime": "2025-10-12 16:17:16,903", "name": "appLog", "levelname": "INFO", "filename": "main.py", "lineno": 33, "funcName": "__init__", "message": "===== Program Runing 1.0 =====", "taskName": null}
+{"asctime": "2025-10-12 16:28:27,441", "name": "appLog", "levelname": "INFO", "filename": "browserCtrl.py", "lineno": 22, "funcName": "<module>", "message": "browserCTRL start to dl", "taskName": null}
+{"asctime": "2025-10-12 16:28:29,690", "name": "root", "levelname": "INFO", "filename": "utils.py", "lineno": 317, "funcName": "download_chromedriver", "message": "Chromedriver is already installed.", "taskName": null}
+{"asctime": "2025-10-12 16:28:29,703", "name": "appLog", "levelname": "INFO", "filename": "main.py", "lineno": 33, "funcName": "__init__", "message": "===== Program Runing 1.0 =====", "taskName": null}
